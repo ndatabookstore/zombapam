@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - PAM Zomba</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+       
+        .logo{
+            background-image: url(images/logo.png);
+            background-size: 100%;
+            background-position: center;
+        } 
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+            <div class="logo"></div>
+                <h2>PAM Zomba</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="equipment.html">
+                            <i class="fas fa-microscope"></i>
+                            <span>Equipment</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="maintenance-log.html">
+                            <i class="fas fa-book"></i>
+                            <span>Maintenance Log</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="chat.html">
+                            <i class="fas fa-comments"></i>
+                            <span>Team Chat</span>
+                            <span class="badge" id="unreadCount">3</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-md"></i>
+                    <div>
+                        <p class="user-name">Loading...</p>
+                        <p class="user-role">Loading...</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <div class="date-display" id="currentDate"></div>
+                    <button class="btn-notification" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">5</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Total Equipment</h3>
+                        <p id="totalEquipment">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Operational</h3>
+                        <p id="operationalCount">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon yellow">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Under Maintenance</h3>
+                        <p id="maintenanceCount">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Out of Service</h3>
+                        <p id="outOfServiceCount">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity & Quick Actions -->
+            <div class="dashboard-grid">
+                <!-- Recent Maintenance Logs -->
+                <section class="dashboard-card recent-logs">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Recent Maintenance</h2>
+                        <a href="maintenance-log.html" class="view-all">View All</a>
+                    </div>
+                    <div class="card-body" id="recentLogs">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading...</div>
+                    </div>
+                </section>
+                
+                <!-- Equipment Status Overview -->
+                <section class="dashboard-card equipment-status">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-pie"></i> Equipment by Department</h2>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="deptChart" width="400" height="200"></canvas>
+                    </div>
+                </section>
+                
+                <!-- Upcoming Maintenance -->
+                <section class="dashboard-card upcoming-maintenance">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-alt"></i> Upcoming PM</h2>
+                    </div>
+                    <div class="card-body" id="upcomingPM">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading...</div>
+                    </div>
+                </section>
+                
+                <!-- Team Online Status -->
+                <section class="dashboard-card team-status">
+                    <div class="card-header">
+                        <h2><i class="fas fa-users"></i> Team Online</h2>
+                        <a href="chat.html" class="view-all">Open Chat</a>
+                    </div>
+                    <div class="card-body" id="onlineTeam">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading...</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+     <script src="data/sample-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/equipment.js"></script>
+    <script src="js/maintenance.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

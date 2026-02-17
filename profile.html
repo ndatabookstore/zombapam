@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - PAM Zomba</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        
+        .logo{
+            background-image: url(images/logo.png);
+            background-size: 100%;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+             <div class="logo"></div>   
+                <h2>PAM Zomba</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="equipment.html">
+                            <i class="fas fa-microscope"></i>
+                            <span>Equipment</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="maintenance-log.html">
+                            <i class="fas fa-book"></i>
+                            <span>Maintenance Log</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="chat.html">
+                            <i class="fas fa-comments"></i>
+                            <span>Team Chat</span>
+                            <span class="badge" id="unreadCount">3</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="profile.html">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-md"></i>
+                    <div>
+                        <p class="user-name">Loading...</p>
+                        <p class="user-role">Loading...</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>My Profile</h1>
+                <div class="header-actions">
+                    <div class="date-display" id="currentDate"></div>
+                    <button class="btn-notification" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">5</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Profile Content -->
+            <div class="profile-container">
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <div class="profile-avatar-large" id="profileAvatar">
+                        <span id="avatarInitials">JD</span>
+                    </div>
+                    <div class="profile-title">
+                        <h2 id="profileName">Loading...</h2>
+                        <p id="profilePosition">Loading...</p>
+                        <span class="profile-status" id="profileStatus">Online</span>
+                    </div>
+                    <button class="btn-edit-profile" onclick="editProfile()">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                </div>
+                
+                <!-- Profile Details Grid -->
+                <div class="profile-grid">
+                    <!-- Personal Information -->
+                    <div class="profile-card">
+                        <h3><i class="fas fa-user"></i> Personal Information</h3>
+                        <div class="profile-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Full Name:</span>
+                                <span class="detail-value" id="displayName">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Username:</span>
+                                <span class="detail-value" id="displayUsername">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Position:</span>
+                                <span class="detail-value" id="displayPosition">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Employee ID:</span>
+                                <span class="detail-value" id="displayEmployeeId">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Department:</span>
+                                <span class="detail-value">Biomedical Engineering</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Information -->
+                    <div class="profile-card">
+                        <h3><i class="fas fa-address-book"></i> Contact Information</h3>
+                        <div class="profile-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value" id="displayEmail">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value" id="displayPhone">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Extension:</span>
+                                <span class="detail-value" id="displayExtension">Loading...</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Emergency Contact:</span>
+                                <span class="detail-value" id="displayEmergency">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Work Statistics -->
+                    <div class="profile-card">
+                        <h3><i class="fas fa-chart-bar"></i> Work Statistics</h3>
+                        <div class="stats-details">
+                            <div class="stat-item">
+                                <span class="stat-label">Maintenance Tasks Completed:</span>
+                                <span class="stat-value" id="tasksCompleted">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Equipment Serviced:</span>
+                                <span class="stat-value" id="equipmentServiced">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Years of Experience:</span>
+                                <span class="stat-value" id="yearsExp">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Certifications:</span>
+                                <span class="stat-value" id="certCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Settings -->
+                    <div class="profile-card">
+                        <h3><i class="fas fa-cog"></i> Account Settings</h3>
+                        <div class="settings-list">
+                            <button class="settings-btn" onclick="changePassword()">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                            <button class="settings-btn" onclick="notificationSettings()">
+                                <i class="fas fa-bell"></i> Notification Settings
+                            </button>
+                            <button class="settings-btn" onclick="privacySettings()">
+                                <i class="fas fa-shield-alt"></i> Privacy Settings
+                            </button>
+                            <button class="settings-btn" onclick="exportData()">
+                                <i class="fas fa-download"></i> Export My Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="profile-card full-width">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <div class="activity-timeline" id="recentActivity">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading recent activity...</div>
+                    </div>
+                </div>
+                
+                <!-- Certifications -->
+                <div class="profile-card full-width">
+                    <h3><i class="fas fa-certificate"></i> Certifications & Training</h3>
+                    <div class="certifications-list" id="certificationsList">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading certifications...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <button class="close-modal" onclick="closeEditProfileModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm">
+                    <div class="form-group">
+                        <label for="editName">Full Name</label>
+                        <input type="text" id="editName" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editEmail">Email Address</label>
+                        <input type="email" id="editEmail" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPhone">Phone Number</label>
+                        <input type="tel" id="editPhone" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editExtension">Office Extension</label>
+                        <input type="text" id="editExtension" name="extension">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editEmergency">Emergency Contact</label>
+                        <input type="text" id="editEmergency" name="emergencyContact" 
+                               placeholder="Name and phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editSignature">Digital Signature</label>
+                        <textarea id="editSignature" name="signature" rows="2" 
+                                  placeholder="Type your full name as digital signature"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeEditProfileModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveProfileChanges()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Change Password</h2>
+                <button class="close-modal" onclick="closePasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" name="currentPassword" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword" required>
+                        <small>Must be at least 8 characters with letters and numbers</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                <button class="btn-primary" onclick="updatePassword()">Update Password</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="data/sample-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

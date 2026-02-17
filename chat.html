@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Chat - PAM Zomba Central Hospital</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Additional Chat-specific styles */
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 120px);
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Chat Sidebar */
+        .chat-sidebar {
+            width: 320px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .chat-sidebar-header h2 {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chat-sidebar-header h2 i {
+            color: #3498db;
+        }
+
+        .chat-search {
+            position: relative;
+        }
+
+        .chat-search i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #95a5a6;
+        }
+
+        .chat-search input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .chat-search input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+
+        .chat-tabs {
+            display: flex;
+            padding: 1rem 1.5rem;
+            gap: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .chat-tab {
+            flex: 1;
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+
+        .chat-tab:hover {
+            background: #e9ecef;
+            color: #2c3e50;
+        }
+
+        .chat-tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .chat-users {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .chat-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .chat-user:hover {
+            background: #e9ecef;
+        }
+
+        .chat-user.active {
+            background: #e3f2fd;
+            border-left: 3px solid #3498db;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .user-avatar.online::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background: #2ecc71;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .user-avatar.offline::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background: #95a5a6;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+            color: #2c3e50;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-bottom: 0.2rem;
+        }
+
+        .last-message {
+            font-size: 0.75rem;
+            color: #95a5a6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+
+        .chat-user .badge {
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            transform: translateY(-50%);
+            background: #e74c3c;
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Chat Main Area */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+
+        .chat-user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-user-info .user-avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+
+        .chat-user-info h3 {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 0.2rem;
+        }
+
+        .chat-user-info p {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-action-btn {
+            background: none;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-action-btn:hover {
+            background: #f1f2f6;
+            color: #3498db;
+        }
+
+        /* Messages Area */
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            max-width: 70%;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            background: white;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .message.sent .message-content {
+            background: #3498db;
+            color: white;
+        }
+
+        .message-content p {
+            margin-bottom: 0.3rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #95a5a6;
+            display: block;
+            margin-top: 0.3rem;
+        }
+
+        .message.sent .message-time {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .message-attachment {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.05);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .message.sent .message-attachment {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .message-attachment i {
+            font-size: 1.2rem;
+        }
+
+        .message-reactions {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 0.3rem;
+        }
+
+        .message-reaction {
+            background: rgba(0,0,0,0.05);
+            padding: 0.2rem 0.4rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .message-reaction:hover {
+            background: rgba(0,0,0,0.1);
+        }
+
+        .message-reaction.active {
+            background: #3498db;
+            color: white;
+        }
+
+        /* Date Separator */
+        .date-separator {
+            text-align: center;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .date-separator::before,
+        .date-separator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: #e9ecef;
+        }
+
+        .date-separator::before {
+            left: 0;
+        }
+
+        .date-separator::after {
+            right: 0;
+        }
+
+        .date-separator span {
+            background: #f8fafc;
+            padding: 0 1rem;
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border-radius: 20px;
+            width: fit-content;
+            margin-top: 0.5rem;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #95a5a6;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e9ecef;
+            background: white;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 24px;
+            padding: 0.5rem;
+        }
+
+        .chat-input-actions {
+            display: flex;
+            gap: 0.2rem;
+            padding-left: 0.5rem;
+        }
+
+        .chat-input-action {
+            background: none;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-input-action:hover {
+            background: #e9ecef;
+            color: #3498db;
+        }
+
+        .chat-input-wrapper textarea {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            resize: none;
+            max-height: 100px;
+            font-family: inherit;
+        }
+
+        .chat-input-wrapper textarea:focus {
+            outline: none;
+        }
+
+        .chat-send-btn {
+            background: #3498db;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-send-btn:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .chat-send-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Emoji Picker */
+        .emoji-picker {
+            position: absolute;
+            bottom: 80px;
+            right: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .emoji-picker.active {
+            display: block;
+        }
+
+        .emoji-picker-header {
+            padding: 0.8rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .emoji-picker-header input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+        }
+
+        .emoji-list {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.3rem;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .emoji-item {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.3rem;
+            text-align: center;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .emoji-item:hover {
+            background: #f1f2f6;
+        }
+
+        /* File Preview */
+        .file-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .file-preview-item {
+            background: white;
+            border-radius: 5px;
+            padding: 0.3rem 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .file-preview-item i {
+            color: #3498db;
+        }
+
+        .file-preview-item button {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            padding: 0.2rem;
+        }
+
+        /* Empty State */
+        .no-chat-selected {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            color: #bdc3c7;
+        }
+
+        .no-chat-selected i {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .no-chat-selected p {
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: calc(100vh - 80px);
+            }
+
+            .chat-sidebar {
+                width: 100%;
+                height: 300px;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.2rem;
+            color: #2c3e50;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .member-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .member-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .member-info p {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .member-role {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            background: #f1f2f6;
+            border-radius: 3px;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        
+        .logo{
+            background-image: url(images/logo.png);
+            background-size: 100%;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+            <div class="logo"></div>   
+                <h2>PAM Zomba</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="equipment.html">
+                            <i class="fas fa-microscope"></i>
+                            <span>Equipment</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="maintenance-log.html">
+                            <i class="fas fa-book"></i>
+                            <span>Maintenance Log</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="chat.html">
+                            <i class="fas fa-comments"></i>
+                            <span>Team Chat</span>
+                            <span class="badge" id="unreadCount">3</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-md"></i>
+                    <div>
+                        <p class="user-name">Loading...</p>
+                        <p class="user-role">Loading...</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Team Chat</h1>
+                <div class="header-actions">
+                    <div class="date-display" id="currentDate"></div>
+                    <button class="btn-notification" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">5</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Container -->
+            <div class="chat-container">
+                <!-- Chat Sidebar -->
+                <div class="chat-sidebar">
+                    <div class="chat-sidebar-header">
+                        <h2>
+                            <i class="fas fa-comments"></i>
+                            Messages
+                        </h2>
+                        <div class="chat-search">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="chatSearch" placeholder="Search conversations...">
+                        </div>
+                    </div>
+
+                    <div class="chat-tabs">
+                        <button class="chat-tab active" data-tab="all">All</button>
+                        <button class="chat-tab" data-tab="direct">Direct</button>
+                        <button class="chat-tab" data-tab="groups">Groups</button>
+                    </div>
+
+                    <div class="chat-users" id="chatUsers">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading conversations...</div>
+                    </div>
+
+                    <div class="chat-sidebar-footer" style="padding: 1rem;">
+                        <button class="btn-primary" id="newGroupBtn" style="width: 100%;">
+                            <i class="fas fa-users"></i> New Group
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Main Area -->
+                <div class="chat-main" id="chatMain">
+                    <!-- No Chat Selected State -->
+                    <div class="no-chat-selected" id="noChatSelected">
+                        <i class="fas fa-comment-dots"></i>
+                        <p>Select a conversation to start messaging</p>
+                        <button class="btn-primary" id="startChatBtn" style="margin-top: 1rem;">
+                            <i class="fas fa-plus"></i> New Message
+                        </button>
+                    </div>
+
+                    <!-- Active Chat (Hidden by default) -->
+                    <div class="active-chat" id="activeChat" style="display: none;">
+                        <div class="chat-header">
+                            <div class="chat-user-info" id="activeChatUser">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                            <div class="chat-actions">
+                                <button class="chat-action-btn" id="searchChatBtn" title="Search in chat">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                                <button class="chat-action-btn" id="muteChatBtn" title="Mute notifications">
+                                    <i class="fas fa-bell-slash"></i>
+                                </button>
+                                <button class="chat-action-btn" id="chatSettingsBtn" title="Chat settings">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Populated by JavaScript -->
+                        </div>
+
+                        <!-- File Preview Area -->
+                        <div class="file-preview" id="filePreview" style="display: none;"></div>
+
+                        <!-- Chat Input -->
+                        <div class="chat-input-container">
+                            <div class="chat-input-wrapper">
+                                <div class="chat-input-actions">
+                                    <button class="chat-input-action" id="attachFileBtn" title="Attach file">
+                                        <i class="fas fa-paperclip"></i>
+                                    </button>
+                                    <button class="chat-input-action" id="emojiBtn" title="Add emoji">
+                                        <i class="fas fa-smile"></i>
+                                    </button>
+                                </div>
+                                <textarea id="messageInput" placeholder="Type a message..." rows="1"></textarea>
+                                <button class="chat-send-btn" id="sendMessageBtn" disabled>
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Group Modal -->
+    <div id="newGroupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Group</h2>
+                <button class="close-modal" onclick="closeModal('newGroupModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newGroupForm">
+                    <div class="form-group">
+                        <label for="groupName">Group Name *</label>
+                        <input type="text" id="groupName" name="groupName" required 
+                               placeholder="e.g., ICU Team, Radiology Group">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="groupDescription">Description (Optional)</label>
+                        <textarea id="groupDescription" name="groupDescription" rows="2" 
+                                  placeholder="What's this group about?"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Select Members *</label>
+                        <div class="member-list" id="memberList">
+                            <!-- Populated by JavaScript -->
+                            <div class="loading">Loading users...</div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('newGroupModal')">Cancel</button>
+                <button class="btn-primary" onclick="createGroup()">Create Group</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Message Modal (for starting direct chat) -->
+    <div id="newMessageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Message</h2>
+                <button class="close-modal" onclick="closeModal('newMessageModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select a team member</label>
+                    <div class="member-list" id="directMemberList">
+                        <!-- Populated by JavaScript -->
+                        <div class="loading">Loading users...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('newMessageModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Settings Modal -->
+    <div id="chatSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Chat Settings</h2>
+                <button class="close-modal" onclick="closeModal('chatSettingsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <div>
+                            <h4>Notifications</h4>
+                            <p>Receive notifications for this chat</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="chatNotifications" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <h4>Mute</h4>
+                            <p>Mute notifications for this chat</p>
+                        </div>
+                        <select id="muteDuration">
+                            <option value="0">Don't mute</option>
+                            <option value="1">1 hour</option>
+                            <option value="8">8 hours</option>
+                            <option value="24">24 hours</option>
+                            <option value="168">1 week</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div>
+                            <h4>Media Visibility</h4>
+                            <p>Show media in chat</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="mediaVisibility" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="setting-item danger">
+                        <div>
+                            <h4>Leave Group</h4>
+                            <p>You will no longer have access to this group</p>
+                        </div>
+                        <button class="btn-danger" onclick="leaveGroup()">Leave</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveChatSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div id="emojiPicker" class="emoji-picker">
+        <div class="emoji-picker-header">
+            <input type="text" id="emojiSearch" placeholder="Search emojis...">
+        </div>
+        <div class="emoji-list" id="emojiList">
+            <!-- Common emojis -->
+            <span class="emoji-item">😊</span>
+            <span class="emoji-item">😂</span>
+            <span class="emoji-item">❤️</span>
+            <span class="emoji-item">👍</span>
+            <span class="emoji-item">😢</span>
+            <span class="emoji-item">🎉</span>
+            <span class="emoji-item">🤔</span>
+            <span class="emoji-item">👏</span>
+            <span class="emoji-item">🙏</span>
+            <span class="emoji-item">🔥</span>
+            <span class="emoji-item">✅</span>
+            <span class="emoji-item">❌</span>
+            <span class="emoji-item">⭐</span>
+            <span class="emoji-item">📌</span>
+            <span class="emoji-item">💡</span>
+            <span class="emoji-item">🔧</span>
+            <span class="emoji-item">⚡</span>
+            <span class="emoji-item">⚠️</span>
+            <span class="emoji-item">📊</span>
+            <span class="emoji-item">📈</span>
+            <span class="emoji-item">📉</span>
+            <span class="emoji-item">🔍</span>
+            <span class="emoji-item">💊</span>
+            <span class="emoji-item">🏥</span>
+        </div>
+    </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" multiple style="display: none;">
+
+    <script src="data/sample-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chat.js"></script>
+    <script>
+        // Close modal function
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Create group function
+        function createGroup() {
+            const groupName = document.getElementById('groupName').value;
+            const description = document.getElementById('groupDescription').value;
+            
+            if (!groupName) {
+                alert('Please enter a group name');
+                return;
+            }
+            
+            // Get selected members
+            const checkboxes = document.querySelectorAll('#memberList input[type="checkbox"]:checked');
+            const memberIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (memberIds.length < 2) {
+                alert('Please select at least 2 members for a group');
+                return;
+            }
+            
+            // Call chat.js function
+            if (typeof window.createGroupRoom === 'function') {
+                window.createGroupRoom(groupName, description, memberIds);
+            }
+            
+            closeModal('newGroupModal');
+        }
+
+        // Leave group function
+        function leaveGroup() {
+            if (confirm('Are you sure you want to leave this group?')) {
+                closeModal('chatSettingsModal');
+                if (typeof window.leaveCurrentRoom === 'function') {
+                    window.leaveCurrentRoom();
+                }
+            }
+        }
+
+        // Save chat settings
+        function saveChatSettings() {
+            const notifications = document.getElementById('chatNotifications').checked;
+            const muteDuration = document.getElementById('muteDuration').value;
+            const mediaVisibility = document.getElementById('mediaVisibility').checked;
+            
+            // Call chat.js function
+            if (typeof window.updateChatSettings === 'function') {
+                window.updateChatSettings({
+                    notifications,
+                    muteDuration,
+                    mediaVisibility
+                });
+            }
+            
+            closeModal('chatSettingsModal');
+        }
+
+        // Emoji picker functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const emojiBtn = document.getElementById('emojiBtn');
+            const emojiPicker = document.getElementById('emojiPicker');
+            
+            if (emojiBtn) {
+                emojiBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    emojiPicker.classList.toggle('active');
+                });
+            }
+            
+            // Close emoji picker when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+                    emojiPicker.classList.remove('active');
+                }
+            });
+            
+            // Emoji click handler
+            document.querySelectorAll('.emoji-item').forEach(emoji => {
+                emoji.addEventListener('click', function() {
+                    const messageInput = document.getElementById('messageInput');
+                    if (messageInput) {
+                        messageInput.value += this.textContent;
+                        messageInput.focus();
+                        emojiPicker.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Emoji search
+            const emojiSearch = document.getElementById('emojiSearch');
+            if (emojiSearch) {
+                emojiSearch.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    document.querySelectorAll('.emoji-item').forEach(emoji => {
+                        const emojiText = emoji.textContent;
+                        // Simple search - in production, use emoji library with names
+                        emoji.style.display = emojiText.includes(searchTerm) ? 'block' : 'none';
+                    });
+                });
+            }
+            
+            // File attachment
+            const attachBtn = document.getElementById('attachFileBtn');
+            const fileInput = document.getElementById('fileInput');
+            
+            if (attachBtn && fileInput) {
+                attachBtn.addEventListener('click', function() {
+                    fileInput.click();
+                });
+                
+                fileInput.addEventListener('change', function(e) {
+                    const files = Array.from(e.target.files);
+                    const filePreview = document.getElementById('filePreview');
+                    
+                    if (files.length > 0) {
+                        let previewHtml = '';
+                        files.forEach((file, index) => {
+                            previewHtml += `
+                                <div class="file-preview-item">
+                                    <i class="fas ${getFileIcon(file.type)}"></i>
+                                    <span>${file.name}</span>
+                                    <button onclick="removeFile(${index})">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            `;
+                        });
+                        
+                        filePreview.innerHTML = previewHtml;
+                        filePreview.style.display = 'flex';
+                        
+                        // Store files in data attribute
+                        filePreview.dataset.files = JSON.stringify(files.map(f => ({
+                            name: f.name,
+                            type: f.type,
+                            size: f.size
+                        })));
+                    }
+                });
+            }
+            
+            // Helper function for file icons
+            function getFileIcon(mimeType) {
+                if (mimeType.startsWith('image/')) return 'fa-image';
+                if (mimeType.startsWith('video/')) return 'fa-video';
+                if (mimeType.startsWith('audio/')) return 'fa-music';
+                if (mimeType.includes('pdf')) return 'fa-file-pdf';
+                if (mimeType.includes('word')) return 'fa-file-word';
+                if (mimeType.includes('excel')) return 'fa-file-excel';
+                if (mimeType.includes('text')) return 'fa-file-alt';
+                return 'fa-file';
+            }
+            
+            // Auto-resize textarea
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) {
+                messageInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                    
+                    // Enable/disable send button
+                    const sendBtn = document.getElementById('sendMessageBtn');
+                    if (sendBtn) {
+                        sendBtn.disabled = !this.value.trim();
+                    }
+                });
+            }
+            
+            // Tab switching
+            const tabs = document.querySelectorAll('.chat-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const tabType = this.dataset.tab;
+                    if (typeof window.filterChatRooms === 'function') {
+                        window.filterChatRooms(tabType);
+                    }
+                });
+            });
+            
+            // New group button
+            const newGroupBtn = document.getElementById('newGroupBtn');
+            if (newGroupBtn) {
+                newGroupBtn.addEventListener('click', function() {
+                    document.getElementById('newGroupModal').classList.add('active');
+                    if (typeof window.loadUsersForGroup === 'function') {
+                        window.loadUsersForGroup();
+                    }
+                });
+            }
+            
+            // Start chat button
+            const startChatBtn = document.getElementById('startChatBtn');
+            if (startChatBtn) {
+                startChatBtn.addEventListener('click', function() {
+                    document.getElementById('newMessageModal').classList.add('active');
+                    if (typeof window.loadUsersForDirect === 'function') {
+                        window.loadUsersForDirect();
+                    }
+                });
+            }
+            
+            // Search chat button
+            const searchChatBtn = document.getElementById('searchChatBtn');
+            if (searchChatBtn) {
+                searchChatBtn.addEventListener('click', function() {
+                    alert('Search functionality will be available in the next update.');
+                });
+            }
+            
+            // Mute chat button
+            const muteChatBtn = document.getElementById('muteChatBtn');
+            if (muteChatBtn) {
+                muteChatBtn.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    if (icon.classList.contains('fa-bell')) {
+                        icon.classList.remove('fa-bell');
+                        icon.classList.add('fa-bell-slash');
+                        alert('Chat muted for 8 hours');
+                    } else {
+                        icon.classList.remove('fa-bell-slash');
+                        icon.classList.add('fa-bell');
+                        alert('Chat unmuted');
+                    }
+                });
+            }
+            
+            // Chat settings button
+            const chatSettingsBtn = document.getElementById('chatSettingsBtn');
+            if (chatSettingsBtn) {
+                chatSettingsBtn.addEventListener('click', function() {
+                    document.getElementById('chatSettingsModal').classList.add('active');
+                });
+            }
+        });
+
+        // Remove file from preview
+        function removeFile(index) {
+            const filePreview = document.getElementById('filePreview');
+            const files = JSON.parse(filePreview.dataset.files || '[]');
+            files.splice(index, 1);
+            
+            if (files.length > 0) {
+                filePreview.dataset.files = JSON.stringify(files);
+                // Refresh preview
+                let previewHtml = '';
+                files.forEach((file, i) => {
+                    previewHtml += `
+                        <div class="file-preview-item">
+                            <i class="fas ${getFileIcon(file.type)}"></i>
+                            <span>${file.name}</span>
+                            <button onclick="removeFile(${i})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                filePreview.innerHTML = previewHtml;
+            } else {
+                filePreview.style.display = 'none';
+                filePreview.dataset.files = '';
+                document.getElementById('fileInput').value = '';
+            }
+        }
+
+        // Get file icon helper
+        function getFileIcon(mimeType) {
+            if (mimeType.startsWith('image/')) return 'fa-image';
+            if (mimeType.startsWith('video/')) return 'fa-video';
+            if (mimeType.startsWith('audio/')) return 'fa-music';
+            if (mimeType.includes('pdf')) return 'fa-file-pdf';
+            if (mimeType.includes('word')) return 'fa-file-word';
+            if (mimeType.includes('excel')) return 'fa-file-excel';
+            if (mimeType.includes('text')) return 'fa-file-alt';
+            return 'fa-file';
+        }
+
+        // Export functions for chat.js to use
+        window.removeFile = removeFile;
+    </script>
+</body>
+</html>

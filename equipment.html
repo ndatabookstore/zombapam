@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Management - PAM Zomba</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        
+        .logo{
+            background-image: url(images/logo.png);
+            background-size: 100%;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation (same as dashboard) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+            <div class="logo"></div>    
+                <h2>PAM Zomba</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="equipment.html">
+                            <i class="fas fa-microscope"></i>
+                            <span>Equipment</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="maintenance-log.html">
+                            <i class="fas fa-book"></i>
+                            <span>Maintenance Log</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="chat.html">
+                            <i class="fas fa-comments"></i>
+                            <span>Team Chat</span>
+                            <span class="badge" id="unreadCount">3</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-md"></i>
+                    <div>
+                        <p class="user-name">Loading...</p>
+                        <p class="user-role">Loading...</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Equipment Management</h1>
+                <div class="header-actions">
+                    <div class="date-display" id="currentDate"></div>
+                    <button class="btn-notification" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">5</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Filters and Actions -->
+            <div class="equipment-filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchEquipment" placeholder="Search equipment by name, model, or department...">
+                </div>
+                
+                <select id="filterDepartment" class="filter-select">
+                    <option value="">All Departments</option>
+                    <option value="Radiology">Radiology</option>
+                    <option value="Maternity">Maternity</option>
+                    <option value="ICU">ICU</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Pediatrics">Pediatrics</option>
+                    <option value="Laboratory">Laboratory</option>
+                    <option value="Theatre">Theatre</option>
+                </select>
+                
+                <select id="filterStatus" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="operational">Operational</option>
+                    <option value="maintenance">Under Maintenance</option>
+                    <option value="out-of-service">Out of Service</option>
+                </select>
+                
+                <button class="btn-add" id="addEquipmentBtn">
+                    <i class="fas fa-plus"></i> Add Equipment
+                </button>
+            </div>
+            
+            <!-- Equipment Table -->
+            <div class="equipment-list">
+                <table class="equipment-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Equipment Name</th>
+                            <th>Model</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Last Maintenance</th>
+                            <th>Next Maintenance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equipmentTableBody">
+                        <!-- Populated by JavaScript -->
+                        <tr>
+                            <td colspan="8" class="loading">Loading equipment data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit Equipment Modal -->
+    <div id="equipmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Equipment</h2>
+                <button class="close-modal" onclick="closeEquipmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="equipmentForm">
+                    <input type="hidden" id="equipmentId" name="id">
+                    
+                    <div class="form-group">
+                        <label for="eqName">Equipment Name *</label>
+                        <input type="text" id="eqName" name="name" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eqModel">Model *</label>
+                            <input type="text" id="eqModel" name="model" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="eqSerial">Serial Number *</label>
+                            <input type="text" id="eqSerial" name="serialNumber" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eqDepartment">Department *</label>
+                            <select id="eqDepartment" name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Radiology">Radiology</option>
+                                <option value="Maternity">Maternity</option>
+                                <option value="ICU">ICU</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Laboratory">Laboratory</option>
+                                <option value="Theatre">Theatre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="eqStatus">Status *</label>
+                            <select id="eqStatus" name="status" required>
+                                <option value="operational">Operational</option>
+                                <option value="maintenance">Under Maintenance</option>
+                                <option value="out-of-service">Out of Service</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eqManufacturer">Manufacturer</label>
+                            <input type="text" id="eqManufacturer" name="manufacturer">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="eqLocation">Location</label>
+                            <input type="text" id="eqLocation" name="location" placeholder="e.g., Room 101">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eqPurchaseDate">Purchase Date</label>
+                            <input type="date" id="eqPurchaseDate" name="purchaseDate">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="eqWarranty">Warranty Until</label>
+                            <input type="date" id="eqWarranty" name="warranty">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eqLastMaintenance">Last Maintenance</label>
+                            <input type="date" id="eqLastMaintenance" name="lastMaintenance">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="eqNextMaintenance">Next Maintenance</label>
+                            <input type="date" id="eqNextMaintenance" name="nextMaintenance">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeEquipmentModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveEquipment()">Save Equipment</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Equipment Details Modal -->
+    <div id="viewEquipmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Equipment Details</h2>
+                <button class="close-modal" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="equipmentDetails">
+                <!-- Populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeViewModal()">Close</button>
+                <button class="btn-primary" onclick="editFromView()">Edit</button>
+                <button class="btn-primary" onclick="createWorkOrder()">Create Work Order</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="data/sample-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/equipment.js"></script>
+</body>
+</html>

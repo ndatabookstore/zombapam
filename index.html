@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAM - Zomba Central Hospital</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Additional styles for custom logo */
+        .login-header {
+            position: relative;
+            padding-top: 1rem;
+        }
+        .logo{
+            background-image: url(images/logo.png);
+            background-size: 100%;
+            background-position: center;
+            margin-left: 35%;
+        }
+        
+        /* Hospital badge */
+        .hospital-badge {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            border-left: 4px solid #3498db;
+            border-right: 4px solid #3498db;
+        }
+
+        .hospital-badge i {
+            color: #e74c3c;
+            margin: 0 0.3rem;
+        }
+
+        /* Decorative elements */
+        .login-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(52,152,219,0.03) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .login-header, .login-form, .login-footer, .demo-credentials {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Version badge */
+        .version-badge {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            font-size: 0.7rem;
+            color: #bdc3c7;
+            background: rgba(255,255,255,0.9);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+        }
+
+        /* Malawi flag colors accent */
+        .malawi-accent {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #000000 0%, #000000 33.33%, #E31B23 33.33%, #E31B23 66.66%, #339E45 66.66%, #339E45 100%);
+            margin-bottom: 1.5rem;
+            border-radius: 2px;
+        }
+
+       
+        /* Animated background */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-body {
+            background: linear-gradient(-45deg, #2c3e50, #34495e, #2980b9, #3498db);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+    </style>
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <!-- Malawi flag accent -->
+        <div class="malawi-accent"></div>
+        <div class="logo"></div>
+
+        <div class="login-header">
+            <!-- Hospital badge -->
+            <div class="hospital-badge">
+                <i class="fas fa-hospital"></i>
+                Zomba Central Hospital
+                <i class="fas fa-hospital"></i>
+            </div>
+            
+            <h1>Physical Asset Management</h1>
+            <p>Biomedical Engineering Department</p>
+            
+            <!-- Motto -->
+            <small style="display: block; margin-top: 0.5rem; color: #7f8c8d;">
+                <i class="fas fa-tools"></i> Ensuring Healthcare Excellence Through Equipment Reliability
+            </small>
+        </div>
+        
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <label for="username">
+                    <i class="fas fa-user"></i> Username / Email
+                </label>
+                <div style="position: relative;">
+                    <input type="text" id="username" name="username" required 
+                           placeholder="Enter your username"
+                           style="padding-left: 2.5rem;">
+                    <i class="fas fa-user" style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: #95a5a6;"></i>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" required 
+                           placeholder="Enter your password"
+                           style="padding-left: 2.5rem;">
+                    <i class="fas fa-lock" style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: #95a5a6;"></i>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="role">
+                    <i class="fas fa-briefcase"></i> Position
+                </label>
+                <div style="position: relative;">
+                    <select id="role" name="role" required style="padding-left: 2.5rem; appearance: none;">
+                        <option value="">Select your position</option>
+                        <option value="head">Head of Biomedical Engineering</option>
+                        <option value="senior">Senior Biomedical Engineer</option>
+                        <option value="technician">Biomedical Technician</option>
+                        <option value="intern">Intern/Trainee</option>
+                    </select>
+                    <i class="fas fa-chevron-down" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #95a5a6; pointer-events: none;"></i>
+                    <i class="fas fa-briefcase" style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: #95a5a6;"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i> Login to PAM
+            </button>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 1rem 0;">
+                <div style="flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #bdc3c7);"></div>
+                <span style="padding: 0 1rem; color: #7f8c8d; font-size: 0.8rem;">secure access</span>
+                <div style="flex: 1; height: 1px; background: linear-gradient(90deg, #bdc3c7, transparent);"></div>
+            </div>
+            
+            <div class="login-footer">
+                <a href="#" id="forgotPassword">
+                    <i class="fas fa-question-circle"></i> Forgot Password?
+                </a>
+                <span class="separator">|</span>
+                <a href="#" id="needHelp">
+                    <i class="fas fa-headset"></i> Need Help?
+                </a>
+            </div>
+        </form>
+        
+        <!-- Footer -->
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.75rem; color: #95a5a6;">
+            <p>
+                <i class="far fa-copyright"></i> 2024 Zomba Central Hospital. All rights reserved.
+                <br>
+                <span style="display: inline-block; margin-top: 0.3rem;">
+                    <i class="fas fa-heart" style="color: #e74c3c;"></i> Proudly serving Malawi's healthcare
+                </span>
+            </p>
+        </div>
+
+        <!-- Version badge -->
+        <div class="version-badge">
+            <i class="fas fa-code-branch"></i> v2.0.0 | PAM System
+        </div>
+    </div>
+    
+    <script src="js/auth.js"></script>
+    <script>
+        // Add Malawi flag colors to the page title
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('%c🇲🇼 PAM Zomba Central Hospital - Unity and Freedom 🇲🇼', 
+                        'background: linear-gradient(90deg, #000, #E31B23, #339E45); color: white; font-size: 12px; padding: 4px;');
+        });
+    </script>
+</body>
+</html>

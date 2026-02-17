@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Log - PAM Zomba</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        
+        .logo{
+            background-image: url(images/logo.png);
+            background-size: 100%;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+             <div class="logo"></div>   
+                <h2>PAM Zomba</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="equipment.html">
+                            <i class="fas fa-microscope"></i>
+                            <span>Equipment</span>
+                        </a>
+                    </li>
+                    <li class="active">
+                        <a href="maintenance-log.html">
+                            <i class="fas fa-book"></i>
+                            <span>Maintenance Log</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="chat.html">
+                            <i class="fas fa-comments"></i>
+                            <span>Team Chat</span>
+                            <span class="badge" id="unreadCount">3</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <i class="fas fa-user-md"></i>
+                    <div>
+                        <p class="user-name">Loading...</p>
+                        <p class="user-role">Loading...</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>Maintenance Log Book</h1>
+                <div class="header-actions">
+                    <div class="date-display" id="currentDate"></div>
+                    <button class="btn-notification" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">5</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Summary Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Total Work Orders</h3>
+                        <p id="totalWorkOrders">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Completed</h3>
+                        <p id="completedCount">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon yellow">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>In Progress</h3>
+                        <p id="inProgressCount">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3>Pending</h3>
+                        <p id="pendingCount">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filters and Actions -->
+            <div class="maintenance-filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchLogs" placeholder="Search by equipment, technician, or issue...">
+                </div>
+                
+                <select id="filterStatus" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="completed">Completed</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="pending">Pending</option>
+                </select>
+                
+                <select id="filterTechnician" class="filter-select">
+                    <option value="">All Technicians</option>
+                </select>
+                
+                <button class="btn-add" id="addLogBtn">
+                    <i class="fas fa-plus"></i> New Work Order
+                </button>
+            </div>
+            
+            <!-- Maintenance Logs Table -->
+            <div class="maintenance-list">
+                <table class="maintenance-table">
+                    <thead>
+                        <tr>
+                            <th>Log ID</th>
+                            <th>Date</th>
+                            <th>Equipment</th>
+                            <th>Technician</th>
+                            <th>Issue</th>
+                            <th>Status</th>
+                            <th>Next Maintenance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintenanceTableBody">
+                        <!-- Populated by JavaScript -->
+                        <tr>
+                            <td colspan="8" class="loading">Loading maintenance logs...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <button class="pagination-btn" id="prevPage" disabled>
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="page-info" id="pageInfo">Page 1 of 1</span>
+                <button class="pagination-btn" id="nextPage" disabled>
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit Maintenance Log Modal -->
+    <div id="maintenanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">New Work Order</h2>
+                <button class="close-modal" onclick="closeMaintenanceModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="maintenanceForm">
+                    <input type="hidden" id="logId" name="id">
+                    
+                    <div class="form-group">
+                        <label for="logEquipment">Equipment *</label>
+                        <select id="logEquipment" name="equipmentId" required>
+                            <option value="">Select Equipment</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logDate">Date *</label>
+                        <input type="date" id="logDate" name="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logTechnician">Technician *</label>
+                        <select id="logTechnician" name="technician" required>
+                            <option value="">Select Technician</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logIssue">Issue Description *</label>
+                        <textarea id="logIssue" name="issue" rows="3" required 
+                                  placeholder="Describe the problem..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logAction">Action Taken *</label>
+                        <textarea id="logAction" name="action" rows="3" required 
+                                  placeholder="Describe what was done..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logParts">Parts Used</label>
+                        <input type="text" id="logParts" name="partsUsed" 
+                               placeholder="e.g., Part #123, Part #456">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="logStatus">Status *</label>
+                            <select id="logStatus" name="status" required>
+                                <option value="pending">Pending</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="logNextDate">Next Maintenance Date</label>
+                            <input type="date" id="logNextDate" name="nextMaintenanceDate">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logNotes">Additional Notes</label>
+                        <textarea id="logNotes" name="notes" rows="2" 
+                                  placeholder="Any additional information..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeMaintenanceModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveMaintenanceLog()">Save Work Order</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Maintenance Log Modal -->
+    <div id="viewMaintenanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Work Order Details</h2>
+                <button class="close-modal" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="maintenanceDetails">
+                <!-- Populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeViewModal()">Close</button>
+                <button class="btn-primary" onclick="editMaintenanceFromView()">Edit</button>
+                <button class="btn-primary" onclick="printWorkOrder()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="data/sample-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/equipment.js"></script>
+    <script src="js/maintenance.js"></script>
+</body>
+</html>
